@@ -20,19 +20,35 @@
 package org.sonar.plugins.checkstyle;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import java.io.IOException;
+import java.io.InputStream;
+
 import org.junit.jupiter.api.Test;
 import org.sonar.api.Plugin;
+import org.sonar.api.config.PropertyDefinition;
 
 class CheckstylePluginTest {
 
     @Test
     void testGetExtensions() {
         assertThat(CheckstylePlugin.getExtensions().size()).isEqualTo(9);
+        assertThat(CheckstylePlugin.getExtensions())
+                .filteredOn(ext -> {
+                    return ext instanceof PropertyDefinition
+                            && !CheckstyleConfiguration.PROPERTY_GENERATE_XML.equals(
+                                    ((PropertyDefinition) ext).key());
+                })
+                .hasSize(3)
+                .allMatch(ext -> {
+                    final String description = ((PropertyDefinition) ext).description();
+                    return description != null && description.contains("Checkstyle");
+                });
     }
 
     @Test
@@ -42,6 +58,26 @@ class CheckstylePluginTest {
         final CheckstylePlugin plugin = new CheckstylePlugin();
         plugin.define(context);
         verify(context, times(1)).addExtensions(anyList());
+    }
+
+    @Test
+    void testReadDescriptionMissingResource() {
+        assertThatThrownBy(() -> CheckstylePlugin.readDescription("missing-resource.html"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Resource not found: missing-resource.html");
+    }
+
+    @Test
+    void testReadDescriptionIoFailure() {
+        final InputStream failingStream = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("simulated failure");
+            }
+        };
+        assertThatThrownBy(() -> CheckstylePlugin.readDescription(failingStream, "broken.html"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Failed to read resource: broken.html");
     }
 
 }
