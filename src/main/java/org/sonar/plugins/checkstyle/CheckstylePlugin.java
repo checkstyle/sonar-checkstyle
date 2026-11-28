@@ -19,8 +19,13 @@
 
 package org.sonar.plugins.checkstyle;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+
+import javax.annotation.Nullable;
 
 import org.sonar.api.Plugin;
 import org.sonar.api.PropertyType;
@@ -32,40 +37,47 @@ public final class CheckstylePlugin implements Plugin {
     private static final String CHECKSTYLE_CATEGORY_NAME = "java";
     private static final String CHECKSTYLE_SUB_CATEGORY_NAME = "Checkstyle";
 
-    private static final String DESCRIPTION_HEADER = "Checkstyle supports";
-    private static final String FILTERS_DESCRIPTION_FOOTER = "This property"
-            + " allows the configuration of those filters with a "
-            + "native XML format. See the "
-            + "<a href='https://checkstyle.org/config.html'>"
-            + "Checkstyle</a> "
-            + "configuration for more information.";
+    private static final String CHECKER_FILTERS_DESCRIPTION =
+            readDescription("checker-filters-description.html");
 
-    private static final String CHECKER_FILTERS_DESCRIPTION = DESCRIPTION_HEADER
-            + " <a href=\"https://checkstyle.org/config_filefilters.html\">file filter"
-            + "</a> and several "
-            + "<a href=\"https://checkstyle.org/config_filters.html\">"
-            + "violation filtering mechanisms</a>: "
-            + FILTERS_DESCRIPTION_FOOTER;
+    private static final String TREEWALKER_FILTERS_DESCRIPTION =
+            readDescription("treewalker-filters-description.html");
 
-    private static final String TREEWALKER_FILTERS_DESCRIPTION = DESCRIPTION_HEADER
-            + " <a href=\"https://checkstyle.org/config_filters.html"
-            + "#SuppressWithNearbyCommentFilter\">"
-            + "SuppressWithNearbyCommentFilter"
-            + "</a> and "
-            + " <a href=\"https://checkstyle.org/config_filters.html"
-            + "#SuppressionCommentFilter\">"
-            + "SuppressionCommentFilter</a>: "
-            + FILTERS_DESCRIPTION_FOOTER;
+    private static final String CHECKER_TAB_WIDTH_DESCRIPTION =
+            readDescription("checker-tab-width-description.html");
 
-    private static final String CHECKER_TAB_WIDTH_DESCRIPTION = DESCRIPTION_HEADER
-            + " the <a href=\"https://checkstyle.org/config.html#tabWidth\">"
-            + "tabWidth</a> property, representing the number of expanded spaces"
-            + "for a tab character ('\\t')."
-            + "The Checkstyle default's value is used"
-            + " if this property is not set. See the "
-            + "<a href='https://checkstyle.org/config.html'>"
-            + "Checkstyle</a> "
-            + "configuration for more information.";
+    /**
+     * Reads a plugin description text block from a classpath resource.
+     *
+     * @param resourcePath the classpath resource path
+     * @return the trimmed UTF-8 resource contents
+     */
+    static String readDescription(final String resourcePath) {
+        return readDescription(
+                CheckstylePlugin.class.getResourceAsStream(resourcePath), resourcePath);
+    }
+
+    /**
+     * Reads a plugin description text block from the given stream.
+     *
+     * @param stream the classpath resource stream, or {@code null} if missing
+     * @param resourcePath the resource path for diagnostics
+     * @return the trimmed UTF-8 contents
+     * @throws IllegalStateException if the resource stream is {@code null} or cannot be read
+     */
+    static String readDescription(
+            @Nullable final InputStream stream, final String resourcePath) {
+        if (stream == null) {
+            throw new IllegalStateException("Resource not found: " + resourcePath);
+        }
+        try (InputStream resourceStream = stream) {
+            return new String(resourceStream.readAllBytes(), StandardCharsets.UTF_8).trim();
+        }
+        catch (IOException exception) {
+            throw new IllegalStateException("Failed to read resource: " + resourcePath,
+                    exception);
+        }
+    }
 
     @SuppressWarnings("rawtypes")
     public static List getExtensions() {
