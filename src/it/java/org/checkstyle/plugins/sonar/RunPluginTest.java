@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,6 +41,10 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.sonar.api.server.rule.RulesDefinition;
+import org.sonar.api.utils.KeyValueFormat;
+import org.sonar.plugins.checkstyle.CheckstyleConstants;
+import org.sonar.plugins.checkstyle.CheckstyleRulesDefinition;
 
 import com.google.gson.Gson;
 import com.sonar.orchestrator.build.Build;
@@ -47,6 +52,7 @@ import com.sonar.orchestrator.build.BuildResult;
 import com.sonar.orchestrator.build.MavenBuild;
 import com.sonar.orchestrator.container.Edition;
 import com.sonar.orchestrator.container.Server;
+import com.sonar.orchestrator.http.HttpCall;
 import com.sonar.orchestrator.http.HttpMethod;
 import com.sonar.orchestrator.http.HttpResponse;
 import com.sonar.orchestrator.junit5.OrchestratorExtension;
@@ -78,8 +84,27 @@ class RunPluginTest {
     private static final String TRUE = "true";
     private static final String PROJECT_KEY = "com.puppycrows.tools:checkstyle";
     private static final String PROJECT_NAME = "integration-test-project";
+    private static final String RULE_PREFIX = "checkstyle:";
+    private static final String SEVERITY_INFO = "INFO";
+    private static final String PARAM_KEY = "key";
+    private static final String PARAM_RULE = "rule";
+    private static final String PARAM_SEVERITY = "severity";
+    private static final String TEMPLATE_SUFFIX = "template";
+    private static final String SINGLE_SELECT_LIST = "SINGLE_SELECT_LIST";
     private static final List<String> DEACTIVATED_RULES = List.of(
             "com.puppycrawl.tools.checkstyle.checks.coding.MissingCtorCheck"
+        );
+    private static final List<String> DEACTIVATED_TEMPLATE_RULES = List.of(
+            "com.puppycrawl.tools.checkstyle.checks.FinalParametersChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.UncommentedMainChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.coding.HiddenFieldChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.design.DesignForExtensionChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.imports.ImportControlChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocVariableChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.modifier.ModifierOrderChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpChecktemplate",
+            "com.puppycrawl.tools.checkstyle.checks.whitespace.TypeBodyPaddingChecktemplate"
         );
 
     @TempDir
@@ -214,7 +239,7 @@ class RunPluginTest {
                     .newHttpCall("api/qualityprofiles/activate_rules")
                     .setAdminCredentials()
                     .setMethod(HttpMethod.POST)
-                    .setParam("severities", "INFO")
+                    .setParam("severities", SEVERITY_INFO)
                     .setParam("languages", "java")
                     .setParam("targetKey", profileKey)
                     .setParam("repositories", "checkstyle")
@@ -230,8 +255,8 @@ class RunPluginTest {
                         .newHttpCall("api/qualityprofiles/deactivate_rule")
                         .setAdminCredentials()
                         .setMethod(HttpMethod.POST)
-                        .setParam("rule", "checkstyle:" + ruleKey)
-                        .setParam("key", profileKey)
+                        .setParam(PARAM_RULE, RULE_PREFIX + ruleKey)
+                        .setParam(PARAM_KEY, profileKey)
                         .executeUnsafely();
                 if (!deactivateRulesResponse.isSuccessful()) {
                     fail(String.format(Locale.ROOT,
@@ -240,6 +265,7 @@ class RunPluginTest {
                             deactivateRulesResponse.getBodyAsString()));
                 }
             }
+            activateTemplateRules(profileKey);
         }
 
         // associate CS profile
@@ -280,6 +306,108 @@ class RunPluginTest {
             fail("Could not retrieve token: authentication for build will fail.");
         }
         return token;
+    }
+
+    private static void activateTemplateRules(String profileKey) {
+        final CheckstyleRulesDefinition rulesDefinition = new CheckstyleRulesDefinition();
+        final RulesDefinition.Context context = new RulesDefinition.Context();
+        rulesDefinition.define(context);
+        final RulesDefinition.Repository repository =
+                context.repository(CheckstyleConstants.REPOSITORY_KEY);
+        if (repository == null) {
+            fail("Could not load Checkstyle rules repository.");
+        }
+        else {
+            int createdCount = 0;
+            int activatedCount = 0;
+            for (RulesDefinition.Rule rule : repository.rules()) {
+                if (rule.template() && !hasEmptySelectListOptions(rule)) {
+                    if (isRuleDeactivated(rule.key())) {
+                        createTemplateRule(rule);
+                    }
+                    else {
+                        final String customKey = createTemplateRule(rule);
+                        activateCustomRule(profileKey, customKey);
+                        activatedCount++;
+                    }
+                    createdCount++;
+                }
+            }
+            LOG.info("Created {} custom template rules ({} activated)",
+                    createdCount, activatedCount);
+        }
+    }
+
+    private static boolean hasEmptySelectListOptions(RulesDefinition.Rule rule) {
+        boolean result = false;
+        for (RulesDefinition.Param param : rule.params()) {
+            // SonarQube rejects creating custom rules whose SINGLE_SELECT_LIST options are empty
+            if (SINGLE_SELECT_LIST.equals(param.type().type())
+                    && param.type().values().stream().allMatch(String::isEmpty)) {
+                result = true;
+                break;
+            }
+        }
+        return result;
+    }
+
+    private static boolean isRuleDeactivated(String ruleKey) {
+        final String baseKey = StringUtils.removeEnd(ruleKey, TEMPLATE_SUFFIX);
+        return DEACTIVATED_RULES.contains(ruleKey)
+                || DEACTIVATED_RULES.contains(baseKey)
+                || DEACTIVATED_TEMPLATE_RULES.contains(ruleKey);
+    }
+
+    private static String createTemplateRule(RulesDefinition.Rule rule) {
+        final String customKey = rule.key() + "_custom";
+        final String formattedParams = formatDefaultParameters(rule);
+        final HttpCall createCall = ORCHESTRATOR.getServer()
+                .newHttpCall("api/rules/create")
+                .setAdminCredentials()
+                .setMethod(HttpMethod.POST)
+                .setParam("templateKey", RULE_PREFIX + rule.key())
+                .setParam("customKey", customKey)
+                .setParam("name", rule.name() + " (custom)")
+                .setParam("markdownDescription", "Custom rule for " + rule.name())
+                .setParam(PARAM_SEVERITY, SEVERITY_INFO);
+        if (!formattedParams.isEmpty()) {
+            createCall.setParam("params", formattedParams);
+        }
+        final HttpResponse createResponse = createCall.executeUnsafely();
+        if (!createResponse.isSuccessful()) {
+            fail(String.format(Locale.ROOT,
+                    "Failed to create custom rule %s. %s",
+                    customKey,
+                    createResponse.getBodyAsString()));
+        }
+        return customKey;
+    }
+
+    private static void activateCustomRule(String profileKey, String customKey) {
+        final HttpResponse activateResponse = ORCHESTRATOR.getServer()
+                .newHttpCall("api/qualityprofiles/activate_rule")
+                .setAdminCredentials()
+                .setMethod(HttpMethod.POST)
+                .setParam(PARAM_KEY, profileKey)
+                .setParam(PARAM_RULE, RULE_PREFIX + customKey)
+                .setParam(PARAM_SEVERITY, SEVERITY_INFO)
+                .executeUnsafely();
+        if (!activateResponse.isSuccessful()) {
+            fail(String.format(Locale.ROOT,
+                    "Failed to activate custom rule %s. %s",
+                    customKey,
+                    activateResponse.getBodyAsString()));
+        }
+    }
+
+    private static String formatDefaultParameters(RulesDefinition.Rule rule) {
+        final Map<String, String> defaultParams = new LinkedHashMap<>();
+        for (RulesDefinition.Param param : rule.params()) {
+            if (param.defaultValue() != null) {
+                defaultParams.put(param.key(), param.defaultValue());
+            }
+        }
+        return KeyValueFormat.format(defaultParams);
     }
 
 }
