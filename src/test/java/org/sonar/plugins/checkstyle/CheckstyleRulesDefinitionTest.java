@@ -73,7 +73,7 @@ class CheckstyleRulesDefinitionTest {
                 .map(Entry::getKey)
                 .toList();
         // such number should not change during checkstyle version upgrade
-        assertThat(duplicatedRuleWithTemplate).hasSize(0);
+        assertThat(duplicatedRuleWithTemplate).isEmpty();
         // all new Rules should fall in this group
         assertThat(rulesWithDuplicateTemplate).hasSize(234);
 

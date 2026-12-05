@@ -67,7 +67,7 @@ class CheckstyleSensorTest {
 
     @Test
     void testToString() {
-        assertThat(new CheckstyleSensor(null).toString()).isEqualTo("CheckstyleSensor");
+        assertThat(new CheckstyleSensor(null)).hasToString("CheckstyleSensor");
     }
 
 }

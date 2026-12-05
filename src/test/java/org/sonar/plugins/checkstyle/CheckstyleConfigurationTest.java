@@ -122,7 +122,7 @@ class CheckstyleConfigurationTest {
                 new DefaultActiveRules(Collections.emptyList()), fileSystem);
         final File xmlFile = configuration.getXmlDefinitionFile();
 
-        assertThat(xmlFile.exists()).isTrue();
+        assertThat(xmlFile).exists();
         assertThat(FileUtils.readFileToString(xmlFile, StandardCharsets.UTF_8))
                 .isEqualTo("<conf/>");
         FileUtils.forceDelete(xmlFile);
@@ -151,7 +151,7 @@ class CheckstyleConfigurationTest {
         assertThat(checkstyleConfiguration).isNotNull();
         assertThat(checkstyleConfiguration.getProperty("charset")).isEqualTo("UTF-8");
         final File xmlFile = new File("checkstyle.xml");
-        assertThat(xmlFile.exists()).isTrue();
+        assertThat(xmlFile).exists();
 
         FileUtils.forceDelete(xmlFile);
     }

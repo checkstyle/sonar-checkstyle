@@ -175,15 +175,13 @@ class CheckstyleProfileExporterTest {
 
     @Test
     void activeRulesThrowsException() {
-        try {
-            new CheckstyleProfileExporter(settings).exportProfile(
-                    new DefaultActiveRules(Collections.emptyList()), new IoExceptionWriter());
-            org.junit.jupiter.api.Assertions
-                    .fail("IOException while writing should not be ignored");
-        }
-        catch (IllegalStateException exception) {
-            Assertions.assertThat(exception.getMessage()).isEqualTo("Fail to export active rules.");
-        }
+        final CheckstyleProfileExporter exporter = new CheckstyleProfileExporter(settings);
+        final ActiveRules activeRules = new DefaultActiveRules(Collections.emptyList());
+        final Writer writer = new IoExceptionWriter();
+        final IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> exporter.exportProfile(activeRules, writer));
+        Assertions.assertThat(exception.getMessage()).isEqualTo("Fail to export active rules.");
     }
 
     @Test
