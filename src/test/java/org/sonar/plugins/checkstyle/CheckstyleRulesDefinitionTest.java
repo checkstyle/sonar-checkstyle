@@ -29,23 +29,7 @@ import java.util.Map.Entry;
 import org.junit.jupiter.api.Test;
 import org.sonar.api.server.rule.RulesDefinition;
 
-import com.google.common.collect.ImmutableList;
-
 class CheckstyleRulesDefinitionTest {
-
-    private static final List<String> NO_SQALE = ImmutableList.of(
-            "com.puppycrawl.tools.checkstyle.checks.TranslationCheck",
-            "com.puppycrawl.tools.checkstyle.checks.TodoCommentCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineJavaCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpMultilineCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpOnFilenameCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpCheck",
-            "com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck",
-            "com.puppycrawl.tools.checkstyle.checks.imports.ImportControlCheck",
-            "com.puppycrawl.tools.checkstyle.checks.annotation.AnnotationLocationCheck",
-            "com.puppycrawl.tools.checkstyle.checks.SuppressWarningsHolder"
-    );
 
     @Test
     void test() {
@@ -83,22 +67,13 @@ class CheckstyleRulesDefinitionTest {
             assertThat(rule.name()).isNotNull();
             assertThat(rule.htmlDescription()).isNotNull();
             assertThat(rule.severity()).isNotNull();
+            assertThat(rule.debtRemediationFunction()).isNull();
 
             for (RulesDefinition.Param param : rule.params()) {
                 assertThat(param.name()).isNotNull();
                 assertThat(param.description()).overridingErrorMessage(
                         "Description is not set for parameter '" + param.name() + "' of rule '"
                                 + rule.key()).isNotNull();
-            }
-
-            if (NO_SQALE.contains(rule.key())) {
-                assertThat(rule.debtRemediationFunction()).overridingErrorMessage(
-                        "Sqale remediation function is set for rule '" + rule.key()).isNull();
-            }
-            else {
-                assertThat(rule.debtRemediationFunction()).overridingErrorMessage(
-                        "Sqale remediation function is not set for rule '" + rule.key())
-                        .isNotNull();
             }
         }
     }
