@@ -37,7 +37,7 @@ class CheckstylePluginTest {
 
     @Test
     void testGetExtensions() {
-        assertThat(CheckstylePlugin.getExtensions().size()).isEqualTo(9);
+        assertThat(CheckstylePlugin.getExtensions()).hasSize(9);
         assertThat(CheckstylePlugin.getExtensions())
                 .filteredOn(ext -> {
                     return ext instanceof PropertyDefinition

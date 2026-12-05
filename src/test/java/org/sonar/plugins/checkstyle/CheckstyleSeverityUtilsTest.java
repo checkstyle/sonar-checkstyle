@@ -40,13 +40,10 @@ class CheckstyleSeverityUtilsTest {
 
     @Test
     void testToSeverityWrongString() {
-        try {
-            CheckstyleSeverityUtils.toSeverity("nothing");
-            Assertions.fail("IOException while writing should not be ignored");
-        }
-        catch (IllegalArgumentException exception) {
-            assertThat(exception.getMessage()).isEqualTo("Priority not supported: nothing");
-        }
+        final IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> CheckstyleSeverityUtils.toSeverity("nothing"));
+        assertThat(exception.getMessage()).isEqualTo("Priority not supported: nothing");
     }
 
     @Test
