@@ -30,8 +30,6 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.sonar.api.rule.RuleStatus;
-import org.sonar.api.server.debt.DebtRemediationFunction;
-import org.sonar.api.server.debt.internal.DefaultDebtRemediationFunction;
 import org.sonar.api.server.rule.RuleParamType;
 import org.sonar.api.server.rule.RulesDefinition;
 import org.sonar.plugins.checkstyle.metadata.SonarRulePropertyLoader.AdditionalRuleProperties;
@@ -39,7 +37,6 @@ import org.sonar.plugins.checkstyle.metadata.SonarRulePropertyLoader.AdditionalR
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.puppycrawl.tools.checkstyle.meta.ModuleDetails;
 import com.puppycrawl.tools.checkstyle.meta.ModulePropertyDetails;
@@ -47,20 +44,6 @@ import com.puppycrawl.tools.checkstyle.meta.ModuleType;
 import com.puppycrawl.tools.checkstyle.meta.XmlMetaReader;
 
 public class CheckstyleMetadata {
-
-    private static final List<String> NO_SQALE = ImmutableList.of(
-            "com.puppycrawl.tools.checkstyle.checks.TranslationCheck",
-            "com.puppycrawl.tools.checkstyle.checks.TodoCommentCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineJavaCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpMultilineCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpOnFilenameCheck",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpCheck",
-            "com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck",
-            "com.puppycrawl.tools.checkstyle.checks.imports.ImportControlCheck",
-            "com.puppycrawl.tools.checkstyle.checks.annotation.AnnotationLocationCheck",
-            "com.puppycrawl.tools.checkstyle.checks.SuppressWarningsHolder"
-    );
 
     private static final Map<String, String> MODULE_NAME_EXCEPTIONS = ImmutableMap.of(
             "JavaNCSS", "Java NCSS",
@@ -91,13 +74,10 @@ public class CheckstyleMetadata {
 
         final Map<String, SonarRulePropertyLoader.AdditionalRuleProperties> additionalRuleData =
                 getAdditionalDetails("rules-meta.yml");
-        final DebtRemediationFunction debtRemediationFunction =
-                new DefaultDebtRemediationFunction(DebtRemediationFunction.Type.CONSTANT_ISSUE,
-                        null, "0d 0h 5min");
 
         metadataRepo.entrySet().stream()
                 .filter(entry -> entry.getValue().getModuleType() == ModuleType.CHECK)
-                .forEach(check -> forEachCheck(check, additionalRuleData, debtRemediationFunction));
+                .forEach(check -> forEachCheck(check, additionalRuleData));
     }
 
     /**
@@ -105,11 +85,9 @@ public class CheckstyleMetadata {
      *
      * @param check The check to do processing on.
      * @param additionalRuleData The additional rule data to save.
-     * @param debtRemediationFunction The remediation function to use.
      */
     private void forEachCheck(Map.Entry<String, ModuleDetails> check,
-            Map<String, AdditionalRuleProperties> additionalRuleData,
-            DebtRemediationFunction debtRemediationFunction) {
+            Map<String, AdditionalRuleProperties> additionalRuleData) {
         final ModuleDetails moduleDetails = check.getValue();
         final boolean isTemplate = isTemplateRule(moduleDetails);
         final String fullCheckName = getFullCheckName(moduleDetails.getName());
@@ -129,9 +107,6 @@ public class CheckstyleMetadata {
                 .setInternalKey(getInternalKey(moduleDetails))
                 .setSeverity("MINOR")
                 .setStatus(RuleStatus.READY);
-        if (!NO_SQALE.contains(rule.key())) {
-            rule.setDebtRemediationFunction(debtRemediationFunction);
-        }
         final String tag = getRuleTag(moduleDetails.getFullQualifiedName(),
                 additionalRuleData.get(check.getKey()));
         if (tag != null) {
