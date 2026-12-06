@@ -49,14 +49,25 @@ import com.puppycrawl.tools.checkstyle.api.AuditListener;
 @ScannerSide
 public class CheckstyleAuditListener implements AuditListener {
 
+    /** Class logger. */
     private static final Logger LOG = LoggerFactory.getLogger(CheckstyleAuditListener.class);
 
+    /** Lookup service for active SonarQube rules. */
     private final ActiveRules ruleFinder;
+    /** Project file system used to resolve reported files. */
     private final FileSystem fileSystem;
 
+    /** Currently audited SonarQube input file. */
     private InputFile currentResource;
+    /** Active sensor context receiving created issues. */
     private SensorContext context;
 
+    /**
+     * Creates a new Checkstyle audit listener.
+     *
+     * @param ruleFinder lookup service for active rules.
+     * @param fileSystem project file system.
+     */
     public CheckstyleAuditListener(ActiveRules ruleFinder, FileSystem fileSystem) {
         this.ruleFinder = ruleFinder;
         this.fileSystem = fileSystem;
@@ -132,20 +143,13 @@ public class CheckstyleAuditListener implements AuditListener {
     @VisibleForTesting
     static String getRuleKey(AuditEvent event) {
         String key = null;
-        try {
+        if (event.getViolation() == null) {
+            LOG.warn("AuditEvent is created incorrectly. Violation is missing.");
+        }
+        else {
             key = event.getModuleId();
-        }
-        catch (Exception exception) {
-            LOG.warn("AuditEvent is created incorrectly. Exception happen during getModuleId()",
-                    exception);
-        }
-        if (StringUtils.isBlank(key)) {
-            try {
+            if (StringUtils.isBlank(key)) {
                 key = event.getSourceName();
-            }
-            catch (Exception exception) {
-                LOG.warn("AuditEvent is created incorrectly."
-                        + "Exception happen during getSourceName()", exception);
             }
         }
         return key;
@@ -153,15 +157,13 @@ public class CheckstyleAuditListener implements AuditListener {
 
     @VisibleForTesting
     static String getMessage(AuditEvent event) {
-        String result;
-        try {
-            result = event.getMessage();
-
-        }
-        catch (Exception exception) {
-            LOG.warn("AuditEvent is created incorrectly. Exception happen during getMessage()",
-                exception);
+        final String result;
+        if (event.getViolation() == null) {
+            LOG.warn("AuditEvent is created incorrectly. Violation is missing during getMessage()");
             result = null;
+        }
+        else {
+            result = event.getMessage();
         }
         return result;
     }
@@ -169,15 +171,14 @@ public class CheckstyleAuditListener implements AuditListener {
     @VisibleForTesting
     static int getLineId(AuditEvent event) {
         int result = 1;
-        try {
+        if (event.getViolation() == null) {
+            LOG.warn("AuditEvent is created incorrectly. Violation is missing during getLine()");
+        }
+        else {
             final int eventLine = event.getLine();
             if (eventLine > 0) {
                 result = eventLine;
             }
-        }
-        catch (Exception exception) {
-            LOG.warn("AuditEvent is created incorrectly. Exception happen during getLine()",
-                exception);
         }
         return result;
     }

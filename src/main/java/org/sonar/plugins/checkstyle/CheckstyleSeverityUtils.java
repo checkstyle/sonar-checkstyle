@@ -21,12 +21,22 @@ package org.sonar.plugins.checkstyle;
 
 import com.puppycrawl.tools.checkstyle.api.SeverityLevel;
 
+/**
+ * Utility methods converting SonarQube rule severities to Checkstyle severities.
+ */
 public final class CheckstyleSeverityUtils {
 
     private CheckstyleSeverityUtils() {
         // only static methods
     }
 
+    /**
+     * Converts a SonarQube rule priority name into a Checkstyle severity level name.
+     *
+     * @param priority SonarQube severity priority string.
+     * @return corresponding Checkstyle severity level name.
+     * @throws IllegalArgumentException if priority is not supported.
+     */
     public static String toSeverity(String priority) {
         return switch (priority) {
             case "BLOCKER", "CRITICAL" -> SeverityLevel.ERROR.getName();

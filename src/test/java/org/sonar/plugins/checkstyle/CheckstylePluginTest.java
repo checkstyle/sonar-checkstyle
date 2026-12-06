@@ -68,16 +68,18 @@ class CheckstylePluginTest {
     }
 
     @Test
-    void testReadDescriptionIoFailure() {
-        final InputStream failingStream = new InputStream() {
+    void testReadDescriptionIoFailure() throws IOException {
+        try (InputStream failingStream = new InputStream() {
             @Override
             public int read() throws IOException {
                 throw new IOException("simulated failure");
             }
-        };
-        assertThatThrownBy(() -> CheckstylePlugin.readDescription(failingStream, "broken.html"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Failed to read resource: broken.html");
+        }) {
+            assertThatThrownBy(
+                    () -> CheckstylePlugin.readDescription(failingStream, "broken.html"))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("Failed to read resource: broken.html");
+        }
     }
 
 }

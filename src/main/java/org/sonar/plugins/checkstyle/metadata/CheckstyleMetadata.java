@@ -43,20 +43,34 @@ import com.puppycrawl.tools.checkstyle.meta.ModulePropertyDetails;
 import com.puppycrawl.tools.checkstyle.meta.ModuleType;
 import com.puppycrawl.tools.checkstyle.meta.XmlMetaReader;
 
+/**
+ * Builds SonarQube rule and parameter metadata from Checkstyle XML descriptors.
+ */
 public class CheckstyleMetadata {
 
+    /** Custom display names for Checkstyle modules with non-standard capitalization. */
     private static final Map<String, String> MODULE_NAME_EXCEPTIONS = ImmutableMap.of(
             "JavaNCSS", "Java NCSS",
             "NPathComplexity", "NPath Complexity"
     );
 
+    /** Suffix identifying Checkstyle option enum types. */
     private static final String OPTION_STRING = "Option";
+    /** Comma separator used when serializing token lists. */
     private static final String COMMA_STRING = ",";
+    /** Maximum SonarQube database column length for parameter option metadata. */
     private static final int PARAM_TYPE_DB_COLUMN_TYPE_SIZE_LIMIT = 512;
 
+    /** SonarQube rule repository builder. */
     private final RulesDefinition.NewRepository repository;
+    /** Loaded Checkstyle module metadata indexed by fully qualified class name. */
     private final Map<String, ModuleDetails> metadataRepo;
 
+    /**
+     * Creates a metadata builder backed by all discovered Checkstyle modules.
+     *
+     * @param repository SonarQube rule repository builder.
+     */
     public CheckstyleMetadata(RulesDefinition.NewRepository repository) {
         this.repository = repository;
         metadataRepo = new HashMap<>();

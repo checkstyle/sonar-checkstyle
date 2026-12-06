@@ -25,13 +25,24 @@ import org.sonar.api.batch.sensor.SensorContext;
 import org.sonar.api.batch.sensor.SensorDescriptor;
 import org.sonar.api.scanner.sensor.ProjectSensor;
 
+/**
+ * SonarQube sensor triggering Checkstyle execution on Java projects.
+ */
 public class CheckstyleSensor implements ProjectSensor {
 
+    /** Property key enabling or disabling the Checkstyle sensor. */
     private static final String CHECKSTYLE_ENABLED = "sonar.checkstyle.enabled";
+    /** Class logger. */
     private static final Logger LOG = LoggerFactory.getLogger(CheckstyleSensor.class);
 
+    /** Executor running Checkstyle analysis. */
     private final CheckstyleExecutor executor;
 
+    /**
+     * Creates a new Checkstyle sensor.
+     *
+     * @param executor Checkstyle executor instance.
+     */
     public CheckstyleSensor(CheckstyleExecutor executor) {
         this.executor = executor;
     }

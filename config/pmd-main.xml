@@ -11,12 +11,6 @@
     <exclude-pattern>.*/src/it/.*</exclude-pattern>
 
     <rule ref="config/pmd.xml">
-      <!-- until https://github.com/checkstyle/sonar-checkstyle/issues/161 -->
-      <exclude name="CommentRequired"/>
-      <exclude name="AvoidCatchingGenericException"/>
-      <exclude name="AvoidFileStream"/>
-      <exclude name="ClassNamingConventions"/>
-      <exclude name="TooManyMethods"/>
       <!-- Jackson instantiates SonarRulePropertyLoader through its private constructor -->
       <exclude name="MissingStaticMethodInNonInstantiatableClass"/>
     </rule>
