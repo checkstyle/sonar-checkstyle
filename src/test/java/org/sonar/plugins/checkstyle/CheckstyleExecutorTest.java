@@ -92,7 +92,19 @@ class CheckstyleExecutorTest {
     }
 
     @Test
-    void getUrlException() throws URISyntaxException {
+    void executeCheckstyleException() throws CheckstyleException {
+        final CheckstyleConfiguration conf = mock(CheckstyleConfiguration.class);
+        when(conf.getCharset()).thenReturn(Charset.defaultCharset());
+        when(conf.getCheckstyleConfiguration())
+                .thenThrow(new CheckstyleException("simulated error"));
+        final CheckstyleExecutor executor = new CheckstyleExecutor(conf, mockListener());
+        Assertions.assertThrows(IllegalStateException.class,
+                () -> executor.execute(context),
+                "Can not execute Checkstyle");
+    }
+
+    @Test
+    void testGetUrlException() throws URISyntaxException {
         final CheckstyleExecutor executor = new CheckstyleExecutor(null, mockListener());
         final URI uri = new URI("htp://aa");
         Assertions.assertThrows(IllegalStateException.class,

@@ -30,11 +30,21 @@ import com.puppycrawl.tools.checkstyle.checks.javadoc.AbstractJavadocCheck;
 import com.puppycrawl.tools.checkstyle.utils.JavadocUtil;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
+/**
+ * Helper methods for inspecting Checkstyle check tokens.
+ */
 public final class CheckUtil {
 
     private CheckUtil() {
     }
 
+    /**
+     * Returns comma-separated modifiable token names for a Checkstyle module.
+     *
+     * @param checkName fully qualified Checkstyle module class name.
+     * @return comma-separated list of modifiable token names.
+     * @throws IllegalStateException if the check class hierarchy is invalid.
+     */
     public static String getModifiableTokens(String checkName) {
         final AbstractCheck checkResult = ModuleFactory.getCheck(checkName);
         final String result;

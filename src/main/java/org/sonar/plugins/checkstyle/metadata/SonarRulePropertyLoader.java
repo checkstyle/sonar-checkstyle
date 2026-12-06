@@ -23,8 +23,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * YAML model holding supplemental SonarQube metadata for Checkstyle rules.
+ */
 public final class SonarRulePropertyLoader {
 
+    /** Configured list of rule property entries. */
     private List<AdditionalRuleProperties> rules;
 
     private SonarRulePropertyLoader() {
@@ -48,8 +52,13 @@ public final class SonarRulePropertyLoader {
         this.rules = new ArrayList<>(rules);
     }
 
+    /**
+     * Represents supplemental metadata for a single Checkstyle rule.
+     */
     public static final class AdditionalRuleProperties {
+        /** Checkstyle rule key. */
         private String rule;
+        /** SonarQube rule tag override. */
         private String tag;
 
         private AdditionalRuleProperties() {
