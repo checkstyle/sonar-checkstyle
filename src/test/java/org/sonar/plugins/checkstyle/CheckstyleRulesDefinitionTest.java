@@ -25,11 +25,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 import org.sonar.api.server.rule.RulesDefinition;
+import org.sonar.plugins.checkstyle.metadata.CheckstyleMetadata;
 
 class CheckstyleRulesDefinitionTest {
+
+    private static final Pattern CODE_OR_PRE_BLOCK =
+            Pattern.compile("<(code|pre)[^>]*>.*?</\\1>", Pattern.DOTALL);
 
     @Test
     void test() {
@@ -66,6 +71,11 @@ class CheckstyleRulesDefinitionTest {
             assertThat(rule.internalKey()).isNotNull();
             assertThat(rule.name()).isNotNull();
             assertThat(rule.htmlDescription()).isNotNull();
+            final String descriptionOutsideCode =
+                    CODE_OR_PRE_BLOCK.matcher(rule.htmlDescription()).replaceAll("");
+            assertThat(descriptionOutsideCode)
+                    .overridingErrorMessage("Module '%s' contains raw javadoc tag", rule.key())
+                    .doesNotContain("{@");
             assertThat(rule.severity()).isNotNull();
             assertThat(rule.debtRemediationFunction()).isNull();
 
@@ -74,8 +84,57 @@ class CheckstyleRulesDefinitionTest {
                 assertThat(param.description()).overridingErrorMessage(
                         "Description is not set for parameter '" + param.name() + "' of rule '"
                                 + rule.key()).isNotNull();
+                assertThat(param.description())
+                        .overridingErrorMessage(
+                                "Parameter '%s' of rule '%s' contains markup or entities: %s",
+                                param.name(), rule.key(), param.description())
+                        .doesNotContain("{@", "<code>", "</code>", "<a ", "</a>", "<b>", "</b>",
+                                "<em>", "</em>", "&lt;", "&gt;", "&amp;", "&#", "\n", "\r");
             }
         }
+    }
+
+    @Test
+    void testSanitizePropertyDescription() {
+        assertThat(CheckstyleMetadata.sanitizePropertyDescription(null)).isNull();
+        assertThat(CheckstyleMetadata.sanitizePropertyDescription(
+                "Ignore {@code @Override}, {@link String}, and {@literal <T>}."))
+                .isEqualTo("Ignore @Override, String, and <T>.");
+        assertThat(CheckstyleMetadata.sanitizePropertyDescription(
+                "Ignore <a href=\"https://example.org\">\n unnamed</a>, <b>flag</b>,"
+                        + " <em>file</em>, and &lt;p&gt; (&#47;* c *&#47;)."))
+                .isEqualTo("Ignore unnamed, flag, file, and <p> (/* c */).");
+
+        final CheckstyleRulesDefinition definition = new CheckstyleRulesDefinition();
+        final RulesDefinition.Context context = new RulesDefinition.Context();
+        definition.define(context);
+        final RulesDefinition.Repository repository = context
+                .repository(CheckstyleConstants.REPOSITORY_KEY);
+
+        final RulesDefinition.Rule javadocParagraph = repository.rule(
+                "com.puppycrawl.tools.checkstyle.checks.javadoc."
+                        + "JavadocParagraphChecktemplate");
+        assertThat(javadocParagraph.param("allowNewlineParagraph").description()).isEqualTo(
+                "Control whether the <p> tag should be placed immediately before the first word.");
+
+        final RulesDefinition.Rule trailingComment = repository.rule(
+                "com.puppycrawl.tools.checkstyle.checks.TrailingCommentChecktemplate");
+        assertThat(trailingComment.param("format").description())
+                .doesNotContain("<code>", "</code>");
+        assertThat(trailingComment.param("legalComment").description())
+                .doesNotContain("<code>", "</code>");
+
+        final RulesDefinition.Rule finalLocalVariable = repository.rule(
+                "com.puppycrawl.tools.checkstyle.checks.coding."
+                        + "FinalLocalVariableChecktemplate");
+        assertThat(finalLocalVariable.param("validateEnhancedForLoopVariable").description())
+                .isEqualTo("Control whether to check enhanced for-loop variable.");
+
+        final RulesDefinition.Rule parameterNumber = repository.rule(
+                "com.puppycrawl.tools.checkstyle.checks.sizes."
+                        + "ParameterNumberChecktemplate");
+        assertThat(parameterNumber.param("ignoreOverriddenMethods").description())
+                .isEqualTo("Ignore number of parameters for methods with @Override annotation.");
     }
 
 }

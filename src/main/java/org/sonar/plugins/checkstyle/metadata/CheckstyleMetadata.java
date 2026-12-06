@@ -28,7 +28,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import javax.annotation.Nullable;
+
+import org.apache.commons.text.StringEscapeUtils;
 import org.sonar.api.rule.RuleStatus;
 import org.sonar.api.server.rule.RuleParamType;
 import org.sonar.api.server.rule.RulesDefinition;
@@ -37,6 +42,7 @@ import org.sonar.plugins.checkstyle.metadata.SonarRulePropertyLoader.AdditionalR
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
 import com.puppycrawl.tools.checkstyle.meta.ModuleDetails;
 import com.puppycrawl.tools.checkstyle.meta.ModulePropertyDetails;
@@ -53,6 +59,9 @@ public class CheckstyleMetadata {
     private static final String OPTION_STRING = "Option";
     private static final String COMMA_STRING = ",";
     private static final int PARAM_TYPE_DB_COLUMN_TYPE_SIZE_LIMIT = 512;
+    private static final Pattern DESCRIPTION_MARKUP_PATTERN = Pattern.compile(
+            "\\{@(?:code|literal|linkplain|link|value)\\s++([^}]*)}|<[^>]+>");
+    private static final Pattern WHITESPACE_PATTERN = Pattern.compile("[\\s\\u00a0]+");
 
     private final RulesDefinition.NewRepository repository;
     private final Map<String, ModuleDetails> metadataRepo;
@@ -178,7 +187,7 @@ public class CheckstyleMetadata {
      */
     private void constructParams(String checkName, RulesDefinition.NewParam param,
                                         ModulePropertyDetails modulePropertyDetails) {
-        param.setDescription(modulePropertyDetails.getDescription())
+        param.setDescription(sanitizePropertyDescription(modulePropertyDetails.getDescription()))
                 .setDefaultValue(modulePropertyDetails.getDefaultValue());
         final String paramType = modulePropertyDetails.getType();
         if (modulePropertyDetails.getValidationType() != null
@@ -224,6 +233,39 @@ public class CheckstyleMetadata {
         totalByteSize += "'SINGLE_SELECT_LIST,multiple=true,values=\""
                 .getBytes(StandardCharsets.UTF_8).length;
         return totalByteSize > PARAM_TYPE_DB_COLUMN_TYPE_SIZE_LIMIT;
+    }
+
+    /**
+     * Converts property descriptions containing HTML markup or inline Javadoc tags to plain text.
+     *
+     * @param description raw property description from Checkstyle metadata
+     * @return plain-text description suitable for SonarQube rule parameters
+     */
+    @VisibleForTesting
+    @Nullable
+    public static String sanitizePropertyDescription(@Nullable String description) {
+        final String result;
+        if (description == null) {
+            result = null;
+        }
+        else {
+            final Matcher matcher = DESCRIPTION_MARKUP_PATTERN.matcher(description);
+            final StringBuilder buffer = new StringBuilder(description.length());
+            while (matcher.find()) {
+                final String replacement;
+                if (matcher.group(1) == null) {
+                    replacement = "";
+                }
+                else {
+                    replacement = Matcher.quoteReplacement(matcher.group(1));
+                }
+                matcher.appendReplacement(buffer, replacement);
+            }
+            matcher.appendTail(buffer);
+            final String unescaped = StringEscapeUtils.unescapeHtml4(buffer.toString());
+            result = WHITESPACE_PATTERN.matcher(unescaped).replaceAll(" ").trim();
+        }
+        return result;
     }
 
     /**
