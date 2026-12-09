@@ -50,14 +50,6 @@
         <exclude name="JUnitAssertionsShouldIncludeMessage"/>
         <!-- verify from another library is used -->
         <exclude name="JUnitTestsShouldIncludeAssert"/>
-        <!-- until https://github.com/checkstyle/sonar-checkstyle/issues/161 -->
-        <exclude name="AvoidFileStream"/>
-        <exclude name="UnitTestShouldIncludeAssert"/>
-        <exclude name="LinguisticNaming"/>
-        <exclude name="AvoidAccessibilityAlteration"/>
-        <exclude name="DoNotUseThreads"/>
-        <exclude name="CloseResource"/>
-        <exclude name="TestClassWithoutTestCases"/>
     </rule>
 
     <rule ref="category/java/design.xml/NcssCount">

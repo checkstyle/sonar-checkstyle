@@ -47,13 +47,12 @@ class CheckstyleSeverityUtilsTest {
     }
 
     @Test
-    void privateConstructor() throws ReflectiveOperationException {
+    void privateConstructor() throws NoSuchMethodException {
         final Constructor<CheckstyleSeverityUtils> constructor = CheckstyleSeverityUtils.class
                 .getDeclaredConstructor();
 
         assertThat(Modifier.isPrivate(constructor.getModifiers())).isTrue();
-        constructor.setAccessible(true);
-        constructor.newInstance();
+        Assertions.assertThrows(IllegalAccessException.class, constructor::newInstance);
     }
 
 }

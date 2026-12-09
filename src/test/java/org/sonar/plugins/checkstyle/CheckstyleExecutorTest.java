@@ -92,7 +92,7 @@ class CheckstyleExecutorTest {
     }
 
     @Test
-    void getUrlException() throws URISyntaxException {
+    void testGetUrlException() throws URISyntaxException {
         final CheckstyleExecutor executor = new CheckstyleExecutor(null, mockListener());
         final URI uri = new URI("htp://aa");
         Assertions.assertThrows(IllegalStateException.class,

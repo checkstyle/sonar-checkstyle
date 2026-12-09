@@ -114,6 +114,7 @@ class RunPluginTest {
     void testSonarExecution() throws IOException {
         final MavenBuild build = testProjectBuild();
         executeBuildWithCommonProperties(build, true);
+        assertNoDifferences();
     }
 
     private static void executeBuildWithCommonProperties(Build<?> build, boolean buildQuietly)
@@ -138,10 +139,7 @@ class RunPluginTest {
             buildResult = ORCHESTRATOR.executeBuild(build);
         }
 
-        if (buildResult.isSuccess()) {
-            assertNoDifferences();
-        }
-        else {
+        if (!buildResult.isSuccess()) {
             dumpServerLogs();
             fail("Build failure for project: " + PROJECT_NAME);
         }
