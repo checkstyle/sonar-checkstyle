@@ -32,17 +32,25 @@ import org.sonar.api.PropertyType;
 import org.sonar.api.config.PropertyDefinition;
 import org.sonar.api.resources.Qualifiers;
 
+/**
+ * SonarQube plugin entry point registering Checkstyle extensions and properties.
+ */
 public final class CheckstylePlugin implements Plugin {
 
+    /** Property category name for Checkstyle settings. */
     private static final String CHECKSTYLE_CATEGORY_NAME = "java";
+    /** Property subcategory name for Checkstyle settings. */
     private static final String CHECKSTYLE_SUB_CATEGORY_NAME = "Checkstyle";
 
+    /** Description text for Checker-level filters property. */
     private static final String CHECKER_FILTERS_DESCRIPTION =
             readDescription("checker-filters-description.html");
 
+    /** Description text for TreeWalker-level filters property. */
     private static final String TREEWALKER_FILTERS_DESCRIPTION =
             readDescription("treewalker-filters-description.html");
 
+    /** Description text for Checker tab width property. */
     private static final String CHECKER_TAB_WIDTH_DESCRIPTION =
             readDescription("checker-tab-width-description.html");
 
@@ -79,6 +87,11 @@ public final class CheckstylePlugin implements Plugin {
         }
     }
 
+    /**
+     * Returns all SonarQube extension classes and property definitions provided by this plugin.
+     *
+     * @return list of plugin extensions.
+     */
     @SuppressWarnings("rawtypes")
     public static List getExtensions() {
         return Arrays

@@ -177,6 +177,20 @@ class CheckstyleAuditListenerTest {
         Mockito.verifyNoInteractions(rule);
     }
 
+    @Test
+    void listenerLifecycleEvents() {
+        final CheckstyleAuditListener listener = new CheckstyleAuditListener(
+                ruleFinder,
+                fileSystem);
+        listener.setContext(context);
+        listener.auditStarted(event);
+        listener.fileStarted(event);
+        listener.fileFinished(event);
+        listener.auditFinished(event);
+        listener.addException(event, new IllegalStateException("test exception"));
+        Mockito.verifyNoInteractions(context);
+    }
+
     private CheckstyleAuditListener addErrorToListener(AuditEvent auditEvent) {
         final CheckstyleAuditListener listener = new CheckstyleAuditListener(
                 ruleFinder,

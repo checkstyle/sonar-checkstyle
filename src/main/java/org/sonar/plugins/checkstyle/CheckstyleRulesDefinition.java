@@ -24,6 +24,9 @@ import org.sonar.api.scanner.ScannerSide;
 import org.sonar.api.server.rule.RulesDefinition;
 import org.sonar.plugins.checkstyle.metadata.CheckstyleMetadata;
 
+/**
+ * Defines Checkstyle rules and parameters in the SonarQube repository.
+ */
 @ExtensionPoint
 @ScannerSide
 public final class CheckstyleRulesDefinition implements RulesDefinition {

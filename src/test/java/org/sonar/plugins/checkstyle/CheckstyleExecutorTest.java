@@ -168,6 +168,18 @@ class CheckstyleExecutorTest {
                 () -> CheckstyleExecutor.close(closeable));
     }
 
+    @Test
+    void executeCheckstyleException() throws CheckstyleException {
+        final CheckstyleConfiguration conf = mock(CheckstyleConfiguration.class);
+        when(conf.getCharset()).thenReturn(Charset.defaultCharset());
+        when(conf.getCheckstyleConfiguration())
+                .thenThrow(new CheckstyleException("simulated error"));
+        final CheckstyleExecutor executor = new CheckstyleExecutor(conf, mockListener());
+        Assertions.assertThrows(IllegalStateException.class,
+                () -> executor.execute(context),
+                "Can not execute Checkstyle");
+    }
+
     private static CheckstyleAuditListener mockListener() {
         return mock(CheckstyleAuditListener.class);
     }

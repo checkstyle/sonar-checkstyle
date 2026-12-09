@@ -20,12 +20,11 @@
 package org.sonar.plugins.checkstyle;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -46,19 +45,35 @@ import com.puppycrawl.tools.checkstyle.PropertiesExpander;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
 
+/**
+ * Provides Checkstyle configuration, source files, and reporting settings for SonarQube.
+ */
 @ExtensionPoint
 @ScannerSide
 public class CheckstyleConfiguration {
 
+    /** Property key enabling XML report generation. */
     public static final String PROPERTY_GENERATE_XML = "sonar.checkstyle.generateXml";
 
+    /** Class logger. */
     private static final Logger LOG = LoggerFactory.getLogger(CheckstyleConfiguration.class);
 
+    /** Exporter that renders active rules as Checkstyle XML. */
     private final CheckstyleProfileExporter confExporter;
+    /** Active SonarQube rules. */
     private final ActiveRules activeRules;
+    /** SonarQube scanner configuration. */
     private final org.sonar.api.config.Configuration conf;
+    /** Project file system. */
     private final FileSystem fileSystem;
 
+    /**
+     * Creates a new Checkstyle configuration helper.
+     *
+     * @param conf SonarQube scanner configuration.
+     * @param activeRules active SonarQube rules.
+     * @param fileSystem project file system.
+     */
     public CheckstyleConfiguration(
             org.sonar.api.config.Configuration conf,
             ActiveRules activeRules,
@@ -69,7 +84,14 @@ public class CheckstyleConfiguration {
         this.fileSystem = fileSystem;
     }
 
-    // used for unit testing
+    /**
+     * Creates a new Checkstyle configuration helper with a custom exporter for testing.
+     *
+     * @param conf SonarQube scanner configuration.
+     * @param confExporter Checkstyle XML profile exporter.
+     * @param activeRules active SonarQube rules.
+     * @param fileSystem project file system.
+     */
     protected CheckstyleConfiguration(
             org.sonar.api.config.Configuration conf,
             CheckstyleProfileExporter confExporter,
@@ -89,8 +111,7 @@ public class CheckstyleConfiguration {
      */
     public File getXmlDefinitionFile() {
         final File xmlFile = new File(fileSystem.workDir(), "checkstyle.xml");
-        try (Writer writer = new OutputStreamWriter(new FileOutputStream(xmlFile, false),
-                StandardCharsets.UTF_8)) {
+        try (Writer writer = Files.newBufferedWriter(xmlFile.toPath(), StandardCharsets.UTF_8)) {
             confExporter.exportProfile(activeRules, writer);
             writer.flush();
             return xmlFile;
