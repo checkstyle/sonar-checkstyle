@@ -20,6 +20,7 @@
 package org.sonar.plugins.checkstyle;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
@@ -29,12 +30,11 @@ import org.junit.jupiter.api.Test;
 class CheckstyleConstantsTest {
 
     @Test
-    void privateConstructor() throws ReflectiveOperationException {
+    void privateConstructor() throws NoSuchMethodException {
         final Constructor<CheckstyleConstants> constructor = CheckstyleConstants.class
                 .getDeclaredConstructor();
         assertThat(Modifier.isPrivate(constructor.getModifiers())).isTrue();
-        constructor.setAccessible(true);
-        constructor.newInstance();
+        assertThrows(IllegalAccessException.class, constructor::newInstance);
     }
 
 }

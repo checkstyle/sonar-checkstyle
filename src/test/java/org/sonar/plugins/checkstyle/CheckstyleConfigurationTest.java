@@ -80,7 +80,7 @@ class CheckstyleConfigurationTest {
     }
 
     @Test
-    void getSourceFilesWithDefaultExporter() {
+    void testGetSourceFilesWithDefaultExporter() {
         final CheckstyleConfiguration configuration = new CheckstyleConfiguration(null,
                 null, fileSystem);
         assertThat(configuration.getSourceFiles()).hasSize(1);
@@ -89,7 +89,7 @@ class CheckstyleConfigurationTest {
     }
 
     @Test
-    void getSourceFiles() {
+    void testGetSourceFiles() {
         final CheckstyleProfileExporter exporter = new FakeExporter();
         final CheckstyleConfiguration configuration = new CheckstyleConfiguration(null, exporter,
                 null, fileSystem);
@@ -99,7 +99,7 @@ class CheckstyleConfigurationTest {
     }
 
     @Test
-    void getTargetXmlReport() {
+    void testGetTargetXmlReport() {
         final org.sonar.api.config.Configuration settings =
                 new ConfigurationBridge(new MapSettings());
         final CheckstyleConfiguration configuration = new CheckstyleConfiguration(settings,
@@ -130,7 +130,7 @@ class CheckstyleConfigurationTest {
 
     @SuppressWarnings("unchecked")
     @Test
-    void getCheckstyleConfiguration() throws Exception {
+    void testGetCheckstyleConfiguration() throws Exception {
         fileSystem.setEncoding(StandardCharsets.UTF_8);
         final MapSettings mapSettings = new MapSettings(new PropertyDefinitions(
                 System2.INSTANCE, CheckstylePlugin.getExtensions()));

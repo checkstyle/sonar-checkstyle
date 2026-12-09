@@ -106,20 +106,13 @@ class CheckstyleAuditListenerTest {
 
     @Test
     void addErrorTest() {
-        addErrorTestForLine(42);
+        for (final int lineNumber : new int[] {42, 0, 1}) {
+            final NewIssue newIssue = addErrorTestForLine(lineNumber);
+            verify(newIssue, times(1)).save();
+        }
     }
 
-    @Test
-    void addErrorLine0Test() {
-        addErrorTestForLine(0);
-    }
-
-    @Test
-    void addErrorLine1Test() {
-        addErrorTestForLine(1);
-    }
-
-    private void addErrorTestForLine(final int lineNumber) {
+    private NewIssue addErrorTestForLine(final int lineNumber) {
         final ActiveRule rule = setupRule("repo", "key");
 
         final NewIssue newIssue = mock(NewIssue.class);
@@ -147,6 +140,7 @@ class CheckstyleAuditListenerTest {
         verify(newLocation, times(1)).on(any());
         verify(newLocation, times(1)).at(any());
         verify(newLocation, times(1)).message(any());
+        return newIssue;
     }
 
     @Test

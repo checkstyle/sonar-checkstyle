@@ -50,7 +50,7 @@ import org.sonar.api.utils.System2;
 
 class CheckstyleProfileExporterTest {
 
-    private final ActiveRule testActiveRule = new TestActiveRule(
+    private final ActiveRule testActiveRule = new StubActiveRule(
                     RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
                     "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageCheck"),
                     "Checker/JavadocPackage", "TEMPLATE", "abcde");
@@ -103,7 +103,7 @@ class CheckstyleProfileExporterTest {
     void treewalkerCheckstyleActiveRulesToExport() {
         final ActiveRules activeRules = Mockito.mock(ActiveRules.class);
         Mockito.when(activeRules.findByRepository(CheckstyleConstants.REPOSITORY_KEY))
-                .thenReturn(Collections.singletonList(new TestActiveRule(
+                .thenReturn(Collections.singletonList(new StubActiveRule(
                     RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
                     "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageCheck"),
                     "Checker/TreeWalker/JavadocPackage", "TEMPLATE", null)));
@@ -121,7 +121,7 @@ class CheckstyleProfileExporterTest {
     void sameCheckstyleActiveRulesToExport() {
         final List<ActiveRule> rules = new ArrayList<>();
         rules.add(testActiveRule);
-        rules.add(new TestActiveRule(RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
+        rules.add(new StubActiveRule(RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
                     "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageCheck"),
                     "Checker/JavadocPackage", "TEMPLATE", "fghij"));
         final ActiveRules activeRules = Mockito.mock(ActiveRules.class);
@@ -141,7 +141,7 @@ class CheckstyleProfileExporterTest {
     void noCheckstyleTemplateActiveRulesToExport() {
         final ActiveRules activeRules = Mockito.mock(ActiveRules.class);
         Mockito.when(activeRules.findByRepository(CheckstyleConstants.REPOSITORY_KEY))
-                .thenReturn(Collections.singletonList(new TestActiveRule(
+                .thenReturn(Collections.singletonList(new StubActiveRule(
                     RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
                     "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageCheck"),
                     "Checker/JavadocPackage", null, "fghij")));
@@ -159,7 +159,7 @@ class CheckstyleProfileExporterTest {
     void blankParamCheckstyleActiveRulesToExport() {
         final ActiveRules activeRules = Mockito.mock(ActiveRules.class);
         Mockito.when(activeRules.findByRepository(CheckstyleConstants.REPOSITORY_KEY))
-                .thenReturn(Collections.singletonList(new TestActiveRule(
+                .thenReturn(Collections.singletonList(new StubActiveRule(
                     RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
                     "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocPackageCheck"),
                     "Checker/JavadocPackage", "TEMPLATE", "")));
@@ -174,14 +174,15 @@ class CheckstyleProfileExporterTest {
     }
 
     @Test
-    void activeRulesThrowsException() {
+    void activeRulesThrowsException() throws IOException {
         final CheckstyleProfileExporter exporter = new CheckstyleProfileExporter(settings);
         final ActiveRules activeRules = new DefaultActiveRules(Collections.emptyList());
-        final Writer writer = new IoExceptionWriter();
-        final IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalStateException.class,
-                () -> exporter.exportProfile(activeRules, writer));
-        Assertions.assertThat(exception.getMessage()).isEqualTo("Fail to export active rules.");
+        try (Writer writer = new IoExceptionWriter()) {
+            final IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(
+                    IllegalStateException.class,
+                    () -> exporter.exportProfile(activeRules, writer));
+            Assertions.assertThat(exception.getMessage()).isEqualTo("Fail to export active rules.");
+        }
     }
 
     @Test
@@ -267,21 +268,21 @@ class CheckstyleProfileExporterTest {
         }
 
         @Override
-        public void close() throws IOException {
-            throw new IOException("test exception handling");
+        public void close() {
+            // nothing to close
         }
     }
 
     /**
      * Creation of {@link ActiveRule} for testing purposes.
      */
-    private static final class TestActiveRule implements ActiveRule {
+    private static final class StubActiveRule implements ActiveRule {
         private final RuleKey activeRuleKey;
         private final String ruleInternalKey;
         private final String templateActiveRuleKey;
         private final Map<String, String> parameters = new HashMap<>();
 
-        TestActiveRule(RuleKey activeRuleKey,
+        StubActiveRule(RuleKey activeRuleKey,
                        String ruleInternalKey,
                        String templateActiveRuleKey,
                        String paramValue) {
