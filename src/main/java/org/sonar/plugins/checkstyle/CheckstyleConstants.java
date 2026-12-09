@@ -19,23 +19,36 @@
 
 package org.sonar.plugins.checkstyle;
 
+/**
+ * Shared constants for the Checkstyle SonarQube plugin.
+ */
 public final class CheckstyleConstants {
 
+    /** Checkstyle rule repository display name. */
     public static final String REPOSITORY_NAME = "Checkstyle";
+    /** Checkstyle plugin key. */
     public static final String PLUGIN_KEY = "checkstyle";
+    /** Checkstyle plugin display name. */
     public static final String PLUGIN_NAME = REPOSITORY_NAME;
+    /** Checkstyle rule repository key. */
     public static final String REPOSITORY_KEY = PLUGIN_KEY;
 
+    /** Configuration key for Checker-level filters XML. */
     public static final String CHECKER_FILTERS_KEY = "sonar.checkstyle.filters";
+    /** Configuration key for TreeWalker-level filters XML. */
     public static final String TREEWALKER_FILTERS_KEY = "sonar.checkstyle.treewalkerfilters";
+    /** Configuration key for Checker tab width. */
     public static final String CHECKER_TAB_WIDTH = "sonar.checkstyle.checker.tabWidth";
 
+    /** Default XML configuration for Checker-level filters. */
     public static final String CHECKER_FILTERS_DEFAULT_VALUE =
             "<module name=\"SuppressWarningsFilter\" />";
 
+    /** Default XML configuration for TreeWalker-level filters. */
     public static final String TREEWALKER_FILTERS_DEFAULT_VALUE =
             "<module name=\"SuppressionCommentFilter\" />";
 
+    /** Language key for Java files. */
     public static final String JAVA_KEY = "java";
 
     private CheckstyleConstants() {

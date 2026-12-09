@@ -26,13 +26,24 @@ import com.puppycrawl.tools.checkstyle.PackageObjectFactory;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 
+/**
+ * Instantiates Checkstyle check modules by class or module name.
+ */
 public final class ModuleFactory {
 
+    /** Cached Checkstyle package object factory. */
     private static PackageObjectFactory packageObjectFactory;
 
     private ModuleFactory() {
     }
 
+    /**
+     * Instantiates an {@link AbstractCheck} for the given Checkstyle module name.
+     *
+     * @param checkName Checkstyle check name or fully qualified class name.
+     * @return instantiated Checkstyle check.
+     * @throws IllegalStateException if the factory or check module fails to load.
+     */
     public static AbstractCheck getCheck(String checkName) {
         if (packageObjectFactory == null) {
             try {

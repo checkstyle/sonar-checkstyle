@@ -43,18 +43,33 @@ import com.puppycrawl.tools.checkstyle.PackageNamesLoader;
 import com.puppycrawl.tools.checkstyle.XMLLogger;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 
+/**
+ * Executes Checkstyle analysis against configured Java source files.
+ */
 @ExtensionPoint
 @ScannerSide
 public class CheckstyleExecutor {
 
+    /** Classpath location of plugin properties. */
     public static final String PROPERTIES_PATH =
             "/org/sonar/plugins/checkstyle/checkstyle-plugin.properties";
 
+    /** Class logger. */
     private static final Logger LOG = LoggerFactory.getLogger(CheckstyleExecutor.class);
+    /** Error message used when Checkstyle execution fails. */
+    private static final String EXECUTE_ERROR_MESSAGE = "Can not execute Checkstyle";
 
+    /** Checkstyle configuration provider. */
     private final CheckstyleConfiguration configuration;
+    /** Audit listener collecting violations as SonarQube issues. */
     private final CheckstyleAuditListener listener;
 
+    /**
+     * Creates a new Checkstyle executor.
+     *
+     * @param configuration Checkstyle configuration provider.
+     * @param listener audit listener collecting violations.
+     */
     public CheckstyleExecutor(CheckstyleConfiguration configuration,
             CheckstyleAuditListener listener) {
         this.configuration = configuration;
@@ -65,13 +80,15 @@ public class CheckstyleExecutor {
      * Execute Checkstyle and return the generated XML report.
      *
      * @param context The context of the execution.
+     * @throws IllegalStateException if Checkstyle execution fails.
      * @noinspection TooBroadScope
      * @noinspectionreason Cache the value of the default locale.
      */
     public void execute(SensorContext context) {
-        if (Objects.nonNull(listener)) {
-            listener.setContext(context);
+        if (Objects.isNull(listener)) {
+            throw new IllegalStateException(EXECUTE_ERROR_MESSAGE);
         }
+        listener.setContext(context);
 
         final Locale initialLocale = Locale.getDefault();
         Locale.setDefault(Locale.ENGLISH);
@@ -106,8 +123,8 @@ public class CheckstyleExecutor {
                 runChecker(checker);
             }
         }
-        catch (CheckstyleException | IOException | RuntimeException exception) {
-            throw new IllegalStateException("Can not execute Checkstyle", exception);
+        catch (CheckstyleException | IOException exception) {
+            throw new IllegalStateException(EXECUTE_ERROR_MESSAGE, exception);
         }
         finally {
             checker.destroy();

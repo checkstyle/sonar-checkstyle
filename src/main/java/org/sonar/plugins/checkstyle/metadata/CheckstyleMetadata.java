@@ -49,23 +49,39 @@ import com.puppycrawl.tools.checkstyle.meta.ModulePropertyDetails;
 import com.puppycrawl.tools.checkstyle.meta.ModuleType;
 import com.puppycrawl.tools.checkstyle.meta.XmlMetaReader;
 
+/**
+ * Builds SonarQube rule and parameter metadata from Checkstyle XML descriptors.
+ */
 public class CheckstyleMetadata {
 
+    /** Custom display names for Checkstyle modules with non-standard capitalization. */
     private static final Map<String, String> MODULE_NAME_EXCEPTIONS = ImmutableMap.of(
             "JavaNCSS", "Java NCSS",
             "NPathComplexity", "NPath Complexity"
     );
 
+    /** Suffix identifying Checkstyle option enum types. */
     private static final String OPTION_STRING = "Option";
+    /** Comma separator used when serializing token lists. */
     private static final String COMMA_STRING = ",";
+    /** Maximum SonarQube database column length for parameter option metadata. */
     private static final int PARAM_TYPE_DB_COLUMN_TYPE_SIZE_LIMIT = 512;
+    /** Pattern matching inline Javadoc tags and HTML tags in property descriptions. */
     private static final Pattern DESCRIPTION_MARKUP_PATTERN = Pattern.compile(
             "\\{@(?:code|literal|linkplain|link|value)\\s++([^}]*)}|<[^>]+>");
+    /** Pattern matching runs of whitespace including non-breaking spaces. */
     private static final Pattern WHITESPACE_PATTERN = Pattern.compile("[\\s\\u00a0]+");
 
+    /** SonarQube rule repository builder. */
     private final RulesDefinition.NewRepository repository;
+    /** Loaded Checkstyle module metadata indexed by fully qualified class name. */
     private final Map<String, ModuleDetails> metadataRepo;
 
+    /**
+     * Creates a metadata builder backed by all discovered Checkstyle modules.
+     *
+     * @param repository SonarQube rule repository builder.
+     */
     public CheckstyleMetadata(RulesDefinition.NewRepository repository) {
         this.repository = repository;
         metadataRepo = new HashMap<>();
@@ -98,7 +114,7 @@ public class CheckstyleMetadata {
     private void forEachCheck(Map.Entry<String, ModuleDetails> check,
             Map<String, AdditionalRuleProperties> additionalRuleData) {
         final ModuleDetails moduleDetails = check.getValue();
-        final boolean isTemplate = isTemplateRule(moduleDetails);
+        final boolean isTemplate = !moduleDetails.getProperties().isEmpty();
         final String fullCheckName = getFullCheckName(moduleDetails.getName());
         final String fullQualifiedName = moduleDetails.getFullQualifiedName();
         final RulesDefinition.NewRule rule;
@@ -133,42 +149,21 @@ public class CheckstyleMetadata {
     }
 
     /**
-     * Get class with the given check name.
-     *
-     * @param checkName check name
-     * @return check class
-     * @throws IllegalStateException if the class cannot be found.
-     */
-    private Class<?> getClass(String checkName) {
-        final ClassLoader loader = getClass().getClassLoader();
-        try {
-            return Class.forName(checkName, true, loader);
-        }
-        catch (ClassNotFoundException exception) {
-            throw new IllegalStateException("exception occured during getClass for " + checkName,
-                    exception);
-        }
-    }
-
-    /**
-     * Determine whether the check is a template rule based on the number of the properties of
-     * check.
-     *
-     * @param moduleDetails module
-     * @return true if check is a template rule
-     */
-    private static boolean isTemplateRule(ModuleDetails moduleDetails) {
-        return !moduleDetails.getProperties().isEmpty();
-    }
-
-    /**
      * Get enum values for the provided enum class name.
      *
      * @param enumName enum class name
      * @return enum values
+     * @throws IllegalStateException if the enum class cannot be found.
      */
     private List<String> getEnumValues(String enumName) {
-        final Class<?> loadedClass = getClass(enumName);
+        final Class<?> loadedClass;
+        try {
+            loadedClass = Class.forName(enumName, true, getClass().getClassLoader());
+        }
+        catch (ClassNotFoundException exception) {
+            throw new IllegalStateException("exception occured during getClass for " + enumName,
+                    exception);
+        }
         final Object[] vals = loadedClass.getEnumConstants();
         final List<String> enumVals = new ArrayList<>();
         for (Object val : vals) {
