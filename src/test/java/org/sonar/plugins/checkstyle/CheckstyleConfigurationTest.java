@@ -116,6 +116,21 @@ class CheckstyleConfigurationTest {
     }
 
     @Test
+    void verifyTargetXmlReportWhenDisabled() {
+        final MapSettings falseSettings = new MapSettings();
+        falseSettings.setProperty(CheckstyleConfiguration.PROPERTY_GENERATE_XML, "false");
+        final CheckstyleConfiguration falseConfig = new CheckstyleConfiguration(
+                new ConfigurationBridge(falseSettings), null, null, fileSystem);
+        assertThat(falseConfig.getTargetXmlReport()).isNull();
+
+        final MapSettings defaultSettings = new MapSettings(new PropertyDefinitions(
+                System2.INSTANCE, CheckstylePlugin.getExtensions()));
+        final CheckstyleConfiguration defaultConfig = new CheckstyleConfiguration(
+                new ConfigurationBridge(defaultSettings), null, null, fileSystem);
+        assertThat(defaultConfig.getTargetXmlReport()).isNull();
+    }
+
+    @Test
     void writeConfigurationToWorkingDir() throws IOException {
         final CheckstyleProfileExporter exporter = new FakeExporter();
         final CheckstyleConfiguration configuration = new CheckstyleConfiguration(null, exporter,

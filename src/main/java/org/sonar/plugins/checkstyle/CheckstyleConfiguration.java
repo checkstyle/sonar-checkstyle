@@ -149,6 +149,7 @@ public class CheckstyleConfiguration {
      */
     public File getTargetXmlReport() {
         return conf.getBoolean(PROPERTY_GENERATE_XML)
+                .filter(Boolean::booleanValue)
                 .map(value -> new File(fileSystem.workDir(), "checkstyle-result.xml"))
                 .orElse(null);
     }
