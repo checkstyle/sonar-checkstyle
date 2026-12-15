@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-public class AppTest {
+class AppTest {
     @Test
-    public void testAppHasAGreeting() {
+    void testAppHasAGreeting() {
         App classUnderTest = new App("Hello");
         assertNotNull(classUnderTest.getGreeting(), "app should have a greeting");
     }
