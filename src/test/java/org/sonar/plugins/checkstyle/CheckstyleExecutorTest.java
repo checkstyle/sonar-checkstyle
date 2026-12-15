@@ -22,6 +22,7 @@ package org.sonar.plugins.checkstyle;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -161,8 +162,7 @@ class CheckstyleExecutorTest {
     @Test
     void closeWithException() throws IOException {
         final Closeable closeable = mock(Closeable.class);
-        // using a static import pushes us above the PMD import limit
-        Mockito.doThrow(IOException.class).when(closeable).close();
+        doThrow(IOException.class).when(closeable).close();
 
         Assertions.assertThrows(IllegalStateException.class,
                 () -> CheckstyleExecutor.close(closeable));
