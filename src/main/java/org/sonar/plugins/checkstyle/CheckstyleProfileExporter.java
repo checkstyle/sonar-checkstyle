@@ -92,7 +92,9 @@ public class CheckstyleProfileExporter {
         appendModuleProperty(writer, "tabWidth", tabWidth);
         final String filtersXml = configuration.get(CheckstyleConstants.CHECKER_FILTERS_KEY)
                 .orElse(null);
-        writer.append(filtersXml);
+        if (filtersXml != null) {
+            writer.append(filtersXml);
+        }
         appendCheckerModules(writer, activeRulesByConfigKey);
         appendTreeWalker(writer, activeRulesByConfigKey);
         writer.append(CLOSE_MODULE);
@@ -133,7 +135,9 @@ public class CheckstyleProfileExporter {
         final String filtersXml = configuration
                 .get(CheckstyleConstants.TREEWALKER_FILTERS_KEY)
                 .orElse(null);
-        writer.append(filtersXml);
+        if (filtersXml != null) {
+            writer.append(filtersXml);
+        }
 
         writer.append(CLOSE_MODULE);
     }
