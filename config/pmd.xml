@@ -48,6 +48,9 @@
     <!-- It is possible only in functional languages and fanatically-pristine code, without
          additional option that are done at ReturnCountExtendedCheck it is not a good rule. -->
     <exclude name="OnlyOneReturn"/>
+    <!-- Requires all locals to be declared uninitialized at the start of the block, which
+         conflicts with our code style. -->
+    <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/>
     <!-- We use CheckstyleCustomShortVariable, to control the length and skip Override methods. -->
     <exclude name="ShortVariable"/>
   </rule>

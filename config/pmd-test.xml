@@ -50,6 +50,8 @@
         <exclude name="JUnitAssertionsShouldIncludeMessage"/>
         <!-- verify from another library is used -->
         <exclude name="JUnitTestsShouldIncludeAssert"/>
+        <!-- try/finally cleanup blocks in tests are intentional -->
+        <exclude name="ControlFlowInTest"/>
     </rule>
 
     <rule ref="category/java/design.xml/NcssCount">
