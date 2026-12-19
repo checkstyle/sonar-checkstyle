@@ -1,5 +1,15 @@
 # Changelog
 
+## [14.5.0](https://github.com/checkstyle/sonar-checkstyle/compare/checkstyle-sonar-plugin-14.3.0...checkstyle-sonar-plugin-14.5.0) (2026-12-19)
+
+
+### Miscellaneous Chores
+
+* **ci:** add mise, conform and linters ([5c831cf](https://github.com/checkstyle/sonar-checkstyle/commit/5c831cf167231aa3fc6fc27757521d81c31944cf))
+* **deps:** update maven dependencies and plugins ([59083ef](https://github.com/checkstyle/sonar-checkstyle/commit/59083ef1cca30eaa272072c4b85b531d5c5f26e2))
+* **deps:** upgrade junit, orchestrator and packaging ([2e0a278](https://github.com/checkstyle/sonar-checkstyle/commit/2e0a2784d21b980941fc0b1b1ea7493a979e6ed6))
+* release 14.5.0 ([2f914a0](https://github.com/checkstyle/sonar-checkstyle/commit/2f914a0bd8d655ebf97e8303c4215f2dc8a9b737))
+
 ## [14.3.0](https://github.com/checkstyle/sonar-checkstyle/compare/checkstyle-sonar-plugin-13.7.0...checkstyle-sonar-plugin-14.3.0) (2026-10-09)
 
 
