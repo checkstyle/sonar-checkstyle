@@ -23,6 +23,7 @@ SonarSource maintains an additional [plugin version matrix](https://docs.sonarso
 
 | Checkstyle Plugin | Sonar min | Sonar max | Checkstyle | JDK |
 | --- | --- | --- | --- | --- |
+| 14.5.0 | 25.2 | 26.4+ | 14.5.0 | 21 |
 | 14.3.0 | 25.2 | 26.4+ | 14.3.0 | 21 |
 | 13.8.0 | 25.2 | 26.4+ | 13.8.0 | 21 |
 | 13.7.0 | 25.2 | 26.4+ | 13.7.0 | 21 |
