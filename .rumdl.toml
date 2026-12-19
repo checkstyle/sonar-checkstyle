@@ -1,0 +1,7 @@
+[global]
+# MD013: prose and tables are not wrapped. MD057: PR template links resolve from repo root.
+disable = ["MD013", "MD057"]
+exclude = ["CHANGELOG.md", ".github/ISSUE_TEMPLATE.md", "src/it/resources", "target", "test-resources"]
+
+[MD033]
+allowed-elements = ["br", "details", "summary"]
