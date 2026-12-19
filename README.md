@@ -159,7 +159,7 @@ mise run check
 
 ## Contributing
 
-See [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) for build steps, pull request guidelines and commit conventions.
+See [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) for build steps, pull request guidelines and commit conventions, [`docs/upgrading-checkstyle.md`](docs/upgrading-checkstyle.md) for Checkstyle upgrades and [`docs/releasing.md`](docs/releasing.md) for the release process.
 
 ## Feedback and Support
 
