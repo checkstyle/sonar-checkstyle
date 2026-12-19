@@ -11,6 +11,7 @@ This guide sets the expectations for reporting issues and submitting pull reques
 - [Code Review](#code-review)
 - [Reporting Security Issues](#reporting-security-issues)
 - [Asking Questions](#asking-questions)
+- [Releasing](#releasing)
 
 ## Getting Started
 
@@ -34,6 +35,27 @@ mise run conform
 ```
 
 Select an open issue with the `approved` label from the [issues page](https://github.com/checkstyle/sonar-checkstyle/issues). Comment on the issue to let others know you are working on it. If you change your mind, remove or update your comment. If an older comment has no linked pull request or recent activity, you may comment and take over the issue.
+
+### Testing and Validation Notes
+
+- `mvn clean install` enforces Checkstyle, Sevntu, PMD, SpotBugs, ForbiddenAPIs and per-class JaCoCo line and branch coverage thresholds defined in [`pom.xml`](../pom.xml) (100% by default for new classes).
+- Build the plugin JAR quickly without tests or static checks:
+
+```bash
+mvn clean package -Pno-validations
+```
+
+- Check for flaky order-dependent tests with NonDex (also run in CI):
+
+```bash
+mvn clean nondex:nondex -Dcheckstyle.ant.skip=true
+```
+
+- Test the packaged plugin against a local SonarQube instance by copying the JAR from `target/` into `test-resources/tmp/extensions/plugins/` and starting [`test-resources/docker-compose.yml`](../test-resources/docker-compose.yml):
+
+```bash
+docker compose -f test-resources/docker-compose.yml up
+```
 
 ## Opening an Issue
 
@@ -93,3 +115,7 @@ Do not open a public issue for a security vulnerability. Report it privately thr
 ## Asking Questions
 
 Use [Checkstyle Discussions](https://github.com/checkstyle/checkstyle/discussions) or the [Checkstyle Discord](https://discord.com/invite/FsUsYC2ura) for usage and configuration questions. Reserve GitHub issues for bug reports and feature requests.
+
+## Releasing
+
+See [`docs/upgrading-checkstyle.md`](../docs/upgrading-checkstyle.md) for upgrading the bundled Checkstyle dependency and [`docs/releasing.md`](../docs/releasing.md) for cutting GitHub releases and submitting SonarQube Marketplace updates.
