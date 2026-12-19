@@ -1,0 +1,31 @@
+min_version = "2026.10.0"
+
+[settings]
+lockfile = true
+lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
+
+[tools]
+actionlint = "1.7.12"
+conform = "v0.1.0-alpha.33"
+rumdl = "v0.4.2"
+shellcheck = "0.12.0"
+
+[tasks.lint-actions]
+description = "Lint GitHub Actions workflows"
+run = ["actionlint"]
+
+[tasks.lint-shell]
+description = "Lint shell scripts"
+run = ["shellcheck .ci/*.sh"]
+
+[tasks.lint-markdown]
+description = "Lint Markdown files"
+run = ["rumdl check"]
+
+[tasks.conform]
+description = "Check commit messages with conform"
+run = ["conform enforce"]
+
+[tasks.check]
+description = "Run all linters"
+depends = ["lint-actions", "lint-shell", "lint-markdown"]

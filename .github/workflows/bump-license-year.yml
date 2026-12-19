@@ -1,11 +1,5 @@
 ---
-#############################################################################
-# GitHub Action to bump license year
-#
-# Workflow starts every new year.
-#
-#############################################################################
-name: "Bump license year"
+name: Bump License Year
 
 on:
   schedule:
@@ -13,28 +7,27 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   bump:
-    name: Bump license year
+    name: Bump License Year
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - id: CURRENT_YEAR
-        run: |
-          echo "year=$(date +'%Y')" >> $GITHUB_OUTPUT
+      - id: current_year
+        run: echo "year=$(date +'%Y')" >> "$GITHUB_OUTPUT"
 
-      - name: Modify Files
+      - env:
+          YEAR: ${{ steps.current_year.outputs.year }}
+        run: ./.ci/bump-license-year.sh "$((YEAR - 1))" "$YEAR" .
+
+      - env:
+          YEAR: ${{ steps.current_year.outputs.year }}
         run: |
-          ./.ci/bump-license-year.sh $(expr ${{ env.YEAR }} - 1) ${{ env.YEAR }} .
-        env:
-          YEAR: ${{ steps.CURRENT_YEAR.outputs.year }}
-      - run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git commit -am "minor: Bump year to ${{ env.YEAR }}"
+          git commit -am "chore: bump license year to ${YEAR}"
           git push
