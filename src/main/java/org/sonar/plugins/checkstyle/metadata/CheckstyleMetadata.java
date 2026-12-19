@@ -42,7 +42,6 @@ import org.sonar.plugins.checkstyle.metadata.SonarRulePropertyLoader.AdditionalR
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
 import com.puppycrawl.tools.checkstyle.meta.ModuleDetails;
 import com.puppycrawl.tools.checkstyle.meta.ModulePropertyDetails;
@@ -236,7 +235,6 @@ public class CheckstyleMetadata {
      * @param description raw property description from Checkstyle metadata
      * @return plain-text description suitable for SonarQube rule parameters
      */
-    @VisibleForTesting
     @Nullable
     public static String sanitizePropertyDescription(@Nullable String description) {
         final String result;

@@ -24,5 +24,7 @@
     <suppress checks="ClassDataAbstractionCoupling" files=".*[\\/]src[\\/]test[\\/]"/>
     <suppress checks="MissingCtor" files=".*[\\/]src[\\/]test[\\/]"/>
     <suppress checks="MissingCtor" files=".*[\\/]src[\\/]it[\\/]"/>
+    <!-- SonarQube instantiates these via default constructor; PMD UnnecessaryConstructor forbids empty explicit ones -->
+    <suppress checks="MissingCtor" files=".*[\\/]Checkstyle(Plugin|RulesDefinition)\.java"/>
     <suppress checks="TrailingComment" files=".*[\\/]Checkstyle(RulesDefinition|Metadata)\.java"/>
 </suppressions>
