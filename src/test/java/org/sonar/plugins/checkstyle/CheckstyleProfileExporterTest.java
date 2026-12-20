@@ -250,9 +250,11 @@ class CheckstyleProfileExporterTest {
                 "<module\n  name = 'SuppressWarningsFilter'\n/>",
                 "<module name=\"SuppressWarningsFilter\">"
                         + "<property name=\"id\" value=\"swf\"/></module>",
-                "<!-- leading comment -->\n"
-                        + "<module name=\"BeforeExecutionExclusionFileFilter\"/>\n"
-                        + "<module name='SuppressWarningsFilter' />");
+                """
+                <!-- leading comment -->
+                <module name="BeforeExecutionExclusionFileFilter"/>
+                <module name='SuppressWarningsFilter' />
+                """);
 
         for (String filtersXml : activeFilterConfigs) {
             initSettings(CheckstyleConstants.CHECKER_FILTERS_KEY, filtersXml);
