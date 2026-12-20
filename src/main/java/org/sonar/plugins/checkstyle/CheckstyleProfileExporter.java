@@ -20,6 +20,7 @@
 package org.sonar.plugins.checkstyle;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -29,6 +30,10 @@ import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nullable;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
@@ -49,6 +54,11 @@ public class CheckstyleProfileExporter {
         + "\"https://checkstyle.org/dtds/configuration_1_3.dtd\">";
     /** Closing XML module tag. */
     private static final String CLOSE_MODULE = "</module>";
+    /** Short Checkstyle module name for {@code SuppressWarningsFilter}. */
+    private static final String SUPPRESS_WARNINGS_FILTER_NAME = "SuppressWarningsFilter";
+    /** Fully qualified class name for {@code SuppressWarningsFilter}. */
+    private static final String SUPPRESS_WARNINGS_FILTER_FQN =
+            "com.puppycrawl.tools.checkstyle.filters.SuppressWarningsFilter";
 
     /** SonarQube configuration holding Checker and TreeWalker settings. */
     private final Configuration configuration;
@@ -146,8 +156,49 @@ public class CheckstyleProfileExporter {
         final String filtersXml = configuration.get(CheckstyleConstants.CHECKER_FILTERS_KEY)
                 .orElse(null);
         boolean result = false;
-        if (filtersXml != null) {
-            result = filtersXml.contains("<module name=\"SuppressWarningsFilter\" />");
+        if (StringUtils.isNotBlank(filtersXml)) {
+            final XMLInputFactory factory = XMLInputFactory.newInstance();
+            factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
+            factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
+            factory.setProperty(XMLInputFactory.IS_COALESCING, Boolean.FALSE);
+            final String wrappedXml = "<Checker>" + filtersXml + "</Checker>";
+            try {
+                final XMLStreamReader reader =
+                        factory.createXMLStreamReader(new StringReader(wrappedXml));
+                try {
+                    result = hasSuppressWarningsFilterModule(reader);
+                }
+                finally {
+                    reader.close();
+                }
+            }
+            catch (XMLStreamException ignored) {
+                result = false;
+            }
+        }
+        return result;
+    }
+
+    private static boolean hasSuppressWarningsFilterModule(XMLStreamReader reader)
+            throws XMLStreamException {
+        boolean result = false;
+        int depth = 0;
+        while (reader.hasNext()) {
+            final int event = reader.next();
+            if (event == XMLStreamConstants.START_ELEMENT) {
+                depth++;
+                if (depth == 2 && "module".equals(reader.getLocalName())) {
+                    final String moduleName = reader.getAttributeValue(null, "name");
+                    if (SUPPRESS_WARNINGS_FILTER_NAME.equals(moduleName)
+                            || SUPPRESS_WARNINGS_FILTER_FQN.equals(moduleName)) {
+                        result = true;
+                        break;
+                    }
+                }
+            }
+            else if (event == XMLStreamConstants.END_ELEMENT) {
+                depth--;
+            }
         }
         return result;
     }
