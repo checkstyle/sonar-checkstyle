@@ -242,6 +242,58 @@ class CheckstyleProfileExporterTest {
     }
 
     @Test
+    void suppressWarningsHolderAddedForActiveFilterVariants() {
+        final List<String> activeFilterConfigs = List.of(
+                "<module name=\"SuppressWarningsFilter\"/>",
+                "<module name=\"com.puppycrawl.tools.checkstyle.filters."
+                        + "SuppressWarningsFilter\"/>",
+                "<module\n  name = 'SuppressWarningsFilter'\n/>",
+                "<module name=\"SuppressWarningsFilter\">"
+                        + "<property name=\"id\" value=\"swf\"/></module>",
+                "<!-- leading comment -->\n"
+                        + "<module name=\"BeforeExecutionExclusionFileFilter\"/>\n"
+                        + "<module name='SuppressWarningsFilter' />");
+
+        for (String filtersXml : activeFilterConfigs) {
+            initSettings(CheckstyleConstants.CHECKER_FILTERS_KEY, filtersXml);
+
+            final StringWriter writer = new StringWriter();
+            new CheckstyleProfileExporter(settings)
+                    .exportProfile(new DefaultActiveRules(Collections.emptyList()), writer);
+
+            Assertions.assertThat(writer.toString())
+                    .as("Expected SuppressWarningsHolder for filter XML: %s", filtersXml)
+                    .contains("<module name=\"SuppressWarningsHolder\"/>");
+        }
+    }
+
+    @Test
+    void suppressWarningsHolderOmittedWhenFilterInactiveOrInvalid() {
+        final List<String> inactiveFilterConfigs = List.of(
+                "",
+                "   \n\t  ",
+                "<!-- <module name=\"SuppressWarningsFilter\" /> -->",
+                "<module name=\"SuppressWarningsFilterExtra\"/>",
+                "<module name=\"OtherFilter\">"
+                        + "<module name=\"SuppressWarningsFilter\"/></module>",
+                "<!DOCTYPE foo SYSTEM \"file:///etc/passwd\">"
+                        + "<module name=\"SuppressWarningsFilter\"/>",
+                "<module name=\"SuppressWarningsFilter\"");
+
+        for (String filtersXml : inactiveFilterConfigs) {
+            initSettings(CheckstyleConstants.CHECKER_FILTERS_KEY, filtersXml);
+
+            final StringWriter writer = new StringWriter();
+            new CheckstyleProfileExporter(settings)
+                    .exportProfile(new DefaultActiveRules(Collections.emptyList()), writer);
+
+            Assertions.assertThat(writer.toString())
+                    .as("Expected no SuppressWarningsHolder for filter XML: %s", filtersXml)
+                    .doesNotContain("<module name=\"SuppressWarningsHolder\"/>");
+        }
+    }
+
+    @Test
     void addTabWidthProperty() {
         initSettings(CheckstyleConstants.CHECKER_TAB_WIDTH, "8");
 
