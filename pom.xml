@@ -96,10 +96,10 @@
     <checkstyle.version>14.5.0</checkstyle.version>
     <sonar.version>25.2.0.102705</sonar.version>
     <sonar.api-version>11.1.0.2693</sonar.api-version>
-    <maven.sevntu.checkstyle.plugin.version>1.44.1</maven.sevntu.checkstyle.plugin.version>
+    <maven.sevntu.checkstyle.plugin.version>1.45.0</maven.sevntu.checkstyle.plugin.version>
     <!-- it should be a version of checkstyle that is compatible/compiled with sevntu -->
     <maven.sevntu.checkstyle.plugin.checkstyle.version>
-      14.0.0
+      14.2.0
     </maven.sevntu.checkstyle.plugin.checkstyle.version>
     <jackson.version>2.23.1</jackson.version>
     <checkstyle.configLocation>https://raw.githubusercontent.com/checkstyle/checkstyle/checkstyle-${maven.sevntu.checkstyle.plugin.checkstyle.version}/config/checkstyle-checks.xml</checkstyle.configLocation>
