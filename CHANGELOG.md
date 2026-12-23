@@ -1,5 +1,18 @@
 # Changelog
 
+## [14.5.1](https://github.com/checkstyle/sonar-checkstyle/compare/checkstyle-sonar-plugin-14.5.0...checkstyle-sonar-plugin-14.5.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* detect active SuppressWarningsFilter XML variants ([#645](https://github.com/checkstyle/sonar-checkstyle/issues/645)) ([4d7ddc0](https://github.com/checkstyle/sonar-checkstyle/commit/4d7ddc0ba8229badf807d59570c3f35f43f14033))
+* escape tab and newline characters in exported xml attributes ([#649](https://github.com/checkstyle/sonar-checkstyle/issues/649)) ([6678a15](https://github.com/checkstyle/sonar-checkstyle/commit/6678a15b56b4aa600672e20cab12c8e5747d013f))
+
+
+### Miscellaneous Chores
+
+* upgrade sevntu to 1.45.0 ([de2d513](https://github.com/checkstyle/sonar-checkstyle/commit/de2d51373415423b8966028c765f70f4afd1ed6c))
+
 ## [14.5.0](https://github.com/checkstyle/sonar-checkstyle/compare/checkstyle-sonar-plugin-14.3.0...checkstyle-sonar-plugin-14.5.0) (2026-12-19)
 
 
