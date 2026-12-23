@@ -22,12 +22,16 @@ package org.sonar.plugins.checkstyle;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
@@ -37,6 +41,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 import org.sonar.api.batch.rule.ActiveRule;
 import org.sonar.api.batch.rule.ActiveRules;
@@ -47,6 +52,9 @@ import org.sonar.api.config.internal.ConfigurationBridge;
 import org.sonar.api.config.internal.MapSettings;
 import org.sonar.api.rule.RuleKey;
 import org.sonar.api.utils.System2;
+
+import com.puppycrawl.tools.checkstyle.ConfigurationLoader;
+import com.puppycrawl.tools.checkstyle.PropertiesExpander;
 
 class CheckstyleProfileExporterTest {
 
@@ -296,6 +304,58 @@ class CheckstyleProfileExporterTest {
     }
 
     @Test
+    void preservesTabAndNewlineCharactersInPropertyValues(@TempDir Path tempDir)
+            throws Exception {
+        final ActiveRule headerRule = new StubActiveRule(
+                RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
+                        "com.puppycrawl.tools.checkstyle.checks.header.HeaderCheck"),
+                "Checker/Header", "TEMPLATE", "header", "// Line 1\r\n// Line 2");
+        final ActiveRule regexpRule = new StubActiveRule(
+                RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
+                        "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineCheck"),
+                "Checker/RegexpSingleline", "TEMPLATE", "format", "foo\tbar");
+        final ActiveRule multilineRule = new StubActiveRule(
+                RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
+                        "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpMultilineCheck"),
+                "Checker/RegexpMultiline", "TEMPLATE", "format", "alpha\nbeta");
+        final ActiveRules activeRules = Mockito.mock(ActiveRules.class);
+        Mockito.when(activeRules.findByRepository(CheckstyleConstants.REPOSITORY_KEY))
+                .thenReturn(List.of(headerRule, regexpRule, multilineRule));
+
+        final StringWriter writer = new StringWriter();
+        new CheckstyleProfileExporter(settings).exportProfile(activeRules, writer);
+        final String xml = writer.toString();
+        Assertions.assertThat(xml)
+                .contains("value=\"// Line 1&#13;&#10;// Line 2\"")
+                .contains("value=\"foo&#9;bar\"")
+                .contains("value=\"alpha&#10;beta\"");
+
+        final Path xmlFile = tempDir.resolve("checkstyle.xml");
+        Files.writeString(xmlFile, xml, StandardCharsets.UTF_8);
+        final com.puppycrawl.tools.checkstyle.api.Configuration loaded =
+                ConfigurationLoader.loadConfiguration(xmlFile.toString(),
+                        new PropertiesExpander(new Properties()));
+        final Map<String, String> loadedProps = new HashMap<>();
+        for (com.puppycrawl.tools.checkstyle.api.Configuration child : loaded.getChildren()) {
+            if (child.getPropertyNames().length > 0) {
+                if ("Header".equals(child.getName())) {
+                    loadedProps.put("Header", child.getProperty("header"));
+                }
+                else if ("RegexpSingleline".equals(child.getName())) {
+                    loadedProps.put("RegexpSingleline", child.getProperty("format"));
+                }
+                else if ("RegexpMultiline".equals(child.getName())) {
+                    loadedProps.put("RegexpMultiline", child.getProperty("format"));
+                }
+            }
+        }
+        Assertions.assertThat(loadedProps)
+                .containsEntry("Header", "// Line 1\r\n// Line 2")
+                .containsEntry("RegexpSingleline", "foo\tbar")
+                .containsEntry("RegexpMultiline", "alpha\nbeta");
+    }
+
+    @Test
     void addTabWidthProperty() {
         initSettings(CheckstyleConstants.CHECKER_TAB_WIDTH, "8");
 
@@ -357,10 +417,18 @@ class CheckstyleProfileExporterTest {
                        String ruleInternalKey,
                        String templateActiveRuleKey,
                        String paramValue) {
+            this(activeRuleKey, ruleInternalKey, templateActiveRuleKey, "format", paramValue);
+        }
+
+        StubActiveRule(RuleKey activeRuleKey,
+                       String ruleInternalKey,
+                       String templateActiveRuleKey,
+                       String paramKey,
+                       String paramValue) {
             this.activeRuleKey = activeRuleKey;
             this.ruleInternalKey = ruleInternalKey;
             this.templateActiveRuleKey = templateActiveRuleKey;
-            parameters.put("format", paramValue);
+            parameters.put(paramKey, paramValue);
         }
 
         @Override

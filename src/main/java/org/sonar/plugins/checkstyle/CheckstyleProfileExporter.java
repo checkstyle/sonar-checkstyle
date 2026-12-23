@@ -251,11 +251,18 @@ public class CheckstyleProfileExporter {
             throws IOException {
         if (StringUtils.isNotBlank(propertyValue)) {
             writer.append("<property name=\"");
-            writer.append(StringEscapeUtils.escapeXml10(propertyKey));
+            writer.append(escapeXmlAttributeValue(propertyKey));
             writer.append("\" value=\"");
-            writer.append(StringEscapeUtils.escapeXml10(propertyValue));
+            writer.append(escapeXmlAttributeValue(propertyValue));
             writer.append("\"/>");
         }
+    }
+
+    private static String escapeXmlAttributeValue(String value) {
+        return StringEscapeUtils.escapeXml10(value)
+                .replace("\t", "&#9;")
+                .replace("\n", "&#10;")
+                .replace("\r", "&#13;");
     }
 
 }
