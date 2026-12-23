@@ -4,7 +4,7 @@
 
   <groupId>com.puppycrows.tools</groupId>
   <artifactId>checkstyle</artifactId>
-  <version>14.5.0</version>
+  <version>14.5.1</version>
 
   <name>integration-test-project</name>
 
