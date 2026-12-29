@@ -356,6 +356,47 @@ class CheckstyleProfileExporterTest {
     }
 
     @Test
+    void preservesDollarSignsInPropertyValues(@TempDir Path tempDir)
+            throws Exception {
+        final ActiveRule regexpRule = new StubActiveRule(
+                RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
+                        "com.puppycrawl.tools.checkstyle.checks.regexp.RegexpSinglelineCheck"),
+                "Checker/RegexpSingleline", "TEMPLATE", "format", "\\$\\{name\\}");
+        final ActiveRule headerRule = new StubActiveRule(
+                RuleKey.of(CheckstyleConstants.REPOSITORY_KEY,
+                        "com.puppycrawl.tools.checkstyle.checks.header.HeaderCheck"),
+                "Checker/Header", "TEMPLATE", "header", "// price $$ and ${version}");
+        final ActiveRules activeRules = Mockito.mock(ActiveRules.class);
+        Mockito.when(activeRules.findByRepository(CheckstyleConstants.REPOSITORY_KEY))
+                .thenReturn(List.of(regexpRule, headerRule));
+
+        final StringWriter writer = new StringWriter();
+        new CheckstyleProfileExporter(settings).exportProfile(activeRules, writer);
+        final String xml = writer.toString();
+        Assertions.assertThat(xml)
+                .contains("value=\"\\$$\\{name\\}\"")
+                .contains("value=\"// price $$$$ and $${version}\"");
+
+        final Path xmlFile = tempDir.resolve("checkstyle.xml");
+        Files.writeString(xmlFile, xml, StandardCharsets.UTF_8);
+        final com.puppycrawl.tools.checkstyle.api.Configuration loaded =
+                ConfigurationLoader.loadConfiguration(xmlFile.toString(),
+                        new PropertiesExpander(new Properties()));
+        final Map<String, String> loadedProps = new HashMap<>();
+        for (com.puppycrawl.tools.checkstyle.api.Configuration child : loaded.getChildren()) {
+            if ("RegexpSingleline".equals(child.getName())) {
+                loadedProps.put("RegexpSingleline", child.getProperty("format"));
+            }
+            else if ("Header".equals(child.getName())) {
+                loadedProps.put("Header", child.getProperty("header"));
+            }
+        }
+        Assertions.assertThat(loadedProps)
+                .containsEntry("RegexpSingleline", "\\$\\{name\\}")
+                .containsEntry("Header", "// price $$ and ${version}");
+    }
+
+    @Test
     void addTabWidthProperty() {
         initSettings(CheckstyleConstants.CHECKER_TAB_WIDTH, "8");
 

@@ -260,6 +260,7 @@ public class CheckstyleProfileExporter {
 
     private static String escapeXmlAttributeValue(String value) {
         return StringEscapeUtils.escapeXml10(value)
+                .replace("$", "$$")
                 .replace("\t", "&#9;")
                 .replace("\n", "&#10;")
                 .replace("\r", "&#13;");
